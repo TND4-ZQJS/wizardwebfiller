@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MHSE Wizard Form</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+  body { font-family: Arial, sans-serif; margin:20px; background:#f6f7f9; }
+  .stepper { display:flex; justify-content:space-between; margin-bottom:20px; }
+  .stepper div {
+    flex:1; text-align:center; padding:10px; border-bottom:3px solid #ccc;
+    color:#999; font-weight:bold;
+  }
+  .stepper div.active { border-color:#007aff; color:#007aff; }
+  .stepper div.completed { border-color:green; color:green; }
+  .step { display:none; background:#fff; padding:20px; border-radius:8px; }
+  .step.active { display:block; }
+  .buttons { margin-top:20px; display:flex; justify-content:space-between; }
+  button {
+    padding:10px 20px; border:none; border-radius:4px; cursor:pointer;
+    font-size:16px;
+  }
+  .next { background:#007aff; color:#fff; }
+  .back { background:#ccc; }
+</style>
+</head>
+<body>
+
+<!-- Stepper Progress -->
+<div class="stepper" id="stepper">
+  <div id="stepper-1" class="active">1. Client Info</div>
+  <div id="stepper-2">2. Options</div>
+  <div id="stepper-3">3. Banking</div>
+  <div id="stepper-4">4. Signing</div>
+  <div id="stepper-5">5. Review</div>
+</div>
+
+<!-- Step 1 -->
+<div class="step active" id="step1">
+  <h2>Step 1: Client & Agent Info</h2>
+  <input type="text" placeholder="Policy No." style="width:100%;margin:8px 0;"><br>
+  <input type="text" placeholder="Insured's Name" style="width:100%;margin:8px 0;"><br>
+  <div class="buttons">
+    <span></span>
+    <button class="next" onclick="nextStep(2)">Next ➡️</button>
+  </div>
+</div>
+
+<!-- Step 2 -->
+<div class="step" id="step2">
+  <h2>Step 2: MHSE Options</h2>
+  <label><input type="radio" name="deductible"> RM500</label><br>
+  <label><input type="radio" name="deductible"> RM1000</label><br>
+  <label><input type="radio" name="deductible"> RM5000</label><br>
+  <div class="buttons">
+    <button class="back" onclick="prevStep(1)">⬅️ Back</button>
+    <button class="next" onclick="nextStep(3)">Next ➡️</button>
+  </div>
+</div>
+
+<!-- Step 3 -->
+<div class="step" id="step3">
+  <h2>Step 3: Banking Info</h2>
+  <input type="text" placeholder="Payee's Name" style="width:100%;margin:8px 0;"><br>
+  <input type="text" placeholder="Bank Account No." style="width:100%;margin:8px 0;"><br>
+  <div class="buttons">
+    <button class="back" onclick="prevStep(2)">⬅️ Back</button>
+    <button class="next" onclick="nextStep(4)">Next ➡️</button>
+  </div>
+</div>
+
+<!-- Step 4 -->
+<div class="step" id="step4">
+  <h2>Step 4: Signatures</h2>
+  <p>(Signature pads go here later)</p>
+  <div class="buttons">
+    <button class="back" onclick="prevStep(3)">⬅️ Back</button>
+    <button class="next" onclick="nextStep(5)">Next ➡️</button>
+  </div>
+</div>
+
+<!-- Step 5 -->
+<div class="step" id="step5">
+  <h2>Step 5: Review & Confirm</h2>
+  <p>Show summary of all choices here...</p>
+  <div class="buttons">
+    <button class="back" onclick="prevStep(4)">⬅️ Back</button>
+    <button class="next" onclick="alert('Generate PDF here!')">✅ Generate PDF</button>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+
+function showStep(step) {
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+  document.getElementById("step"+step).classList.add("active");
+
+  document.querySelectorAll(".stepper div").forEach((s,i) => {
+    s.classList.remove("active","completed");
+    if (i+1 < step) s.classList.add("completed");
+    if (i+1 === step) s.classList.add("active");
+  });
+
+  currentStep = step;
+  localStorage.setItem("wizardStep", step); // save progress
+}
+
+function nextStep(step) { showStep(step); }
+function prevStep(step) { showStep(step); }
+
+// Restore step on reload
+window.onload = () => {
+  let saved = localStorage.getItem("wizardStep");
+  if (saved) showStep(saved);
+};
+</script>
+
+</body>
+</html>
